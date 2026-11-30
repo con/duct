@@ -1,11 +1,16 @@
 <!--
 Thanks for contributing to duct!
-It is fine to open a PR without an issue; if it fixes one, write "Closes #N" below.
+It is fine to open a PR without an issue.
 -->
 
 ## What does this PR do?
 
-<!-- What changes, and why. -->
+<!--
+What changes, and why.
+If it fixes issues, list each as its own bullet, e.g.
+- Closes #123
+GitHub then shows each issue's title, and closes it when the PR merges.
+-->
 
 ## How do you use duct?
 
