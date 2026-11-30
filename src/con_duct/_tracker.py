@@ -203,9 +203,8 @@ class Report:
     def _write_usage(self, line: str, mode: Literal["w", "a"]) -> None:
         if self.usage_file is None:
             self.usage_file = open(self.log_paths.usage, mode)
-        usage_file = self.usage_file
-        usage_file.write(line)
-        usage_file.flush()  # Force flush immediately
+        self.usage_file.write(line)
+        self.usage_file.flush()  # Force flush immediately
 
     @property
     def execution_summary(self) -> dict[str, Any]:
