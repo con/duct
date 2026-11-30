@@ -19,13 +19,13 @@ Real use cases shape where duct goes next.
 ## Does this change the user interface?
 
 <!--
-This decides the release label (see CONTRIBUTING.rst). Check all that apply.
+This decides the release label (see CONTRIBUTING.rst). Keep the line that applies, delete the others.
 "User interface" means CLI flags, env vars, output files and their fields (info.json, usage.jsonl), `ls`/`pp`/`plot` output, and the summary format.
 -->
 
-- [ ] No: internal change, bug fix, docs, or tests only
-- [ ] Adds to it (new flag, field, or subcommand); existing usage keeps working
-- [ ] Changes or removes existing behavior (a renamed or removed flag or field, a changed default, a schema change)
+- No: internal change, bug fix, docs, or tests only
+- Adds to it (new flag, field, or subcommand); existing usage keeps working
+- Changes or removes existing behavior (a renamed or removed flag or field, a changed default, a schema change)
 
 <!--
 If it changes or removes behavior, can old usage keep working?
@@ -35,7 +35,9 @@ If it can't keep working: what breaks, and how does a user migrate?
 
 ## Checklist
 
-- [ ] Tests added or updated (`tox`), and they fail without the fix if this is a bug fix
-- [ ] Docs / `--help` text updated if behavior changed
-- [ ] If an AI tool wrote any of this: I said above which tool and for what, and I have read, understood, and run all of it myself (see "AI-assisted contributions" in CONTRIBUTING.rst)
-- [ ] PR title reads well as a changelog entry (we release with `auto`; see CONTRIBUTING.rst)
+- [ ] Tests cover this change and fail without it, or aren't needed because: <!-- why -->
+- [ ] Docs and `--help` match the new behavior, or behavior didn't change
+- [ ] I have read, understood, and run all of this change, including any AI-written parts
+- [ ] The PR title reads as a changelog entry (we release with `auto`; see CONTRIBUTING.rst)
+
+AI tools used: <!-- which tool, and for what (e.g. "Claude Code drafted the tests"), or "none"; see "AI-assisted contributions" in CONTRIBUTING.rst -->
