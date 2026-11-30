@@ -59,6 +59,8 @@ class Report:
         self.current_sample: Optional[Sample] = None
         self.end_time: float | None = None
         self.run_time_seconds: str | None = None
+        # Kept open for the whole run rather than reopened per write: tools such
+        # as git-annex assistant act on every file close (e.g. a commit each time).
         self.usage_file: TextIO | None = None
         self.working_directory: str = working_directory
         self.log_write_failed = False
