@@ -1,5 +1,10 @@
 # con-duct
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/con/duct/main/docs/logo-dark.svg">
+  <img src="https://raw.githubusercontent.com/con/duct/main/docs/logo.svg" alt="con-duct logo" width="200" align="right">
+</picture>
+
 [![codecov](https://codecov.io/gh/con/duct/graph/badge.svg?token=JrPazw0Vn4)](https://codecov.io/gh/con/duct)
 [![PyPI version](https://badge.fury.io/py/con-duct.svg)](https://badge.fury.io/py/con-duct)
 [![RRID](https://img.shields.io/badge/RRID-SCR__025436-blue)](https://identifiers.org/RRID:SCR_025436)
