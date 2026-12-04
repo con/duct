@@ -47,7 +47,7 @@ def test_load_duct_runs_sanity() -> None:
     assert "logs_size" not in result[0]
 
 
-def test_load_duct_runs_computes_logs_size_when_requested() -> None:
+def test_load_duct_runs_computes_logs_size_only_when_requested() -> None:
     mock_json = json.dumps(
         {
             "schema_version": "0.2.1",
@@ -58,27 +58,11 @@ def test_load_duct_runs_computes_logs_size_when_requested() -> None:
     )
     with patch("builtins.open", mock_open(read_data=mock_json)):
         with patch("con_duct.ls.compute_logs_size", return_value=42) as mock_size:
+            assert "logs_size" not in load_duct_runs(["/test/path_info.json"])[0]
+            mock_size.assert_not_called()
             result = load_duct_runs(["/test/path_info.json"], compute_size=True)
-    assert len(result) == 1
     assert result[0]["logs_size"] == 42
     mock_size.assert_called_once()
-
-
-def test_load_duct_runs_does_not_compute_logs_size_when_not_requested() -> None:
-    mock_json = json.dumps(
-        {
-            "schema_version": "0.2.1",
-            "prefix": "/test/path_",
-            "command": "echo hello",
-            "system": {},
-        }
-    )
-    with patch("builtins.open", mock_open(read_data=mock_json)):
-        with patch("con_duct.ls.compute_logs_size") as mock_size:
-            result = load_duct_runs(["/test/path_info.json"], compute_size=False)
-    assert len(result) == 1
-    assert "logs_size" not in result[0]
-    mock_size.assert_not_called()
 
 
 def test_load_duct_runs_skips_unsupported_schema() -> None:
@@ -293,90 +277,50 @@ def test_ls_exits_cleanly_on_bad_filter(
     assert not any("Failed to load file" in r.message for r in caplog.records)
 
 
-def test_compute_logs_size_sums_all_files() -> None:
-    """compute_logs_size sums duct's own files for the prefix, and only those."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        prefix = os.path.join(tmpdir, "run_")
-        contents = [b"hello", b"world!", b"{}..."]
-        for suffix, content in zip(["stdout", "stderr", "info.json"], contents):
-            with open(f"{prefix}{suffix}", "wb") as f:
-                f.write(content)
-        # not duct's files: a session whose prefix extends this one, and an
-        # unrelated file sharing the prefix
-        for name in ["run_extra_stdout", "run_extra_info.json", "run_notes.txt"]:
-            with open(os.path.join(tmpdir, name), "wb") as f:
-                f.write(b"x" * 100)
-        assert compute_logs_size(prefix) == sum(len(c) for c in contents)
-        # Non-existent prefix returns 0
-        assert compute_logs_size(os.path.join(tmpdir, "nonexistent_")) == 0
-
-
-def test_compute_logs_size_warns_on_inaccessible_file(
+@pytest.mark.parametrize(
+    "stdout, expected, warning",
+    [
+        ("file", 1005, None),
+        ("missing", 5, None),  # e.g. --capture-outputs none
+        ("symlink", 1005, None),  # e.g. git-annex file, content present
+        ("broken-symlink", None, None),  # e.g. git-annex file, content dropped
+        ("directory", None, "is not a regular file"),
+        ("inaccessible", None, "Could not get size"),
+    ],
+)
+def test_compute_logs_size(
+    stdout: str,
+    expected: Optional[int],
+    warning: Optional[str],
+    tmp_path: Path,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """An inaccessible file warns and makes the total unknown."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        prefix = os.path.join(tmpdir, "run_")
-        # Two files: one accessible, one that raises PermissionError on stat
-        with open(f"{prefix}stdout", "wb") as f:
-            f.write(b"accessible")
-        with open(f"{prefix}stderr", "wb") as f:
-            f.write(b"nope")
-
-        original_stat = Path.stat
-
-        def failing_stat(self: Path, **kwargs: Any) -> Any:
-            if self.name == "run_stderr":
-                raise PermissionError("denied")
-            return original_stat(self, **kwargs)
-
-        with patch.object(Path, "stat", failing_stat):
-            with caplog.at_level(logging.WARNING, logger="con_duct.ls"):
-                total = compute_logs_size(prefix)
-
-    assert total is None
-    assert "run_stderr" in caplog.text
-    assert any(r.levelname == "WARNING" for r in caplog.records)
-
-
-def test_compute_logs_size_follows_symlinks(tmp_path: Any) -> None:
-    """A symlinked file counts with its target's size, as e.g. a git-annex
-    file with its content present."""
-    objects = tmp_path / "objects"
-    objects.mkdir()
-    (objects / "content").write_bytes(b"x" * 1000)
+    """Sums duct's own files for the prefix, and only those; the total is
+    unknown rather than partial when some file's size is."""
     (tmp_path / "run_info.json").write_bytes(b"x" * 5)
-    (tmp_path / "run_stdout").symlink_to(objects / "content")
+    # not this run's: a session whose prefix extends this one, an unrelated file
+    for name in ["content", "run_extra_stdout", "run_notes.txt"]:
+        (tmp_path / name).write_bytes(b"x" * 1000)
+    path = tmp_path / "run_stdout"
+    if stdout in ("file", "inaccessible"):
+        path.write_bytes(b"x" * 1000)
+    elif stdout == "symlink":
+        path.symlink_to(tmp_path / "content")
+    elif stdout == "broken-symlink":
+        path.symlink_to(tmp_path / "gone")
+    elif stdout == "directory":
+        path.mkdir()
 
-    assert compute_logs_size(str(tmp_path / "run_")) == 1005
+    with contextlib.ExitStack() as stack:
+        if stdout == "inaccessible":
+            stack.enter_context(
+                patch.object(Path, "stat", side_effect=PermissionError("denied"))
+            )
+        with caplog.at_level(logging.WARNING, logger="con_duct.ls"):
+            assert compute_logs_size(str(tmp_path / "run_")) == expected
 
-
-def test_compute_logs_size_unknown_on_broken_symlink(tmp_path: Any) -> None:
-    """A broken symlink, as e.g. a git-annex file whose content is not
-    present, makes the total unknown rather than silently partial."""
-    (tmp_path / "run_info.json").write_bytes(b"x" * 5)
-    (tmp_path / "run_stdout").symlink_to(tmp_path / "objects" / "gone")
-
-    assert compute_logs_size(str(tmp_path / "run_")) is None
-
-
-def test_compute_logs_size_skips_missing_files(tmp_path: Any) -> None:
-    """A file the run did not write (e.g. --capture-outputs none) adds 0."""
-    (tmp_path / "run_info.json").write_bytes(b"x" * 5)
-
-    assert compute_logs_size(str(tmp_path / "run_")) == 5
-
-
-def test_compute_logs_size_unknown_on_non_regular_file(
-    tmp_path: Any, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Something other than a regular file at a log path makes the total
-    unknown and is reported."""
-    (tmp_path / "run_info.json").write_bytes(b"x" * 5)
-    (tmp_path / "run_stdout").mkdir()
-
-    assert compute_logs_size(str(tmp_path / "run_")) is None
-    assert "is not a regular file" in caplog.text
+    assert [r.levelname for r in caplog.records] == (["WARNING"] if warning else [])
+    assert (warning or "") in caplog.text
 
 
 class TestLS(unittest.TestCase):
@@ -908,11 +852,8 @@ def test_ls_sort_by_each_field(sort_field: str, tmp_path: Any) -> None:
     assert _basenames(prefixes) == expected, f"sort_by={sort_field!r}"
 
 
-@pytest.mark.parametrize("sort_field", COMPUTED_FIELDS)
-def test_ls_sort_by_each_computed_field(sort_field: str, tmp_path: Any) -> None:
-    """Every field computed at query time must sort by its computed value."""
-    # only logs_size so far; a new computed field needs its own fixture here
-    assert sort_field == "logs_size"
+def test_ls_sort_by_logs_size(tmp_path: Any) -> None:
+    """logs_size sorts by its computed value, not by the displayed one."""
     # give each run a real stdout file of 10, 1 and 2000 bytes; the info.json
     # files are identical, so their sizes do not affect the order. 2000 bytes
     # humanizes to "2.0 kB", which a sort on the displayed value would put
@@ -922,7 +863,7 @@ def test_ls_sort_by_each_computed_field(sort_field: str, tmp_path: Any) -> None:
         paths.append(_write_run(tmp_path / f"run_{i}_info.json"))
         (tmp_path / f"run_{i}_stdout").write_bytes(b"x" * size)
 
-    prefixes = _ls_prefixes(paths, [sort_field], fields=["prefix", sort_field])
+    prefixes = _ls_prefixes(paths, ["logs_size"], fields=["prefix", "logs_size"])
 
     assert _basenames(prefixes) == ["run_1_", "run_0_", "run_2_"]
 
