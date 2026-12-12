@@ -320,7 +320,11 @@ def test_compute_logs_size(
             assert compute_logs_size(str(tmp_path / "run_")) == expected
 
     assert [r.levelname for r in caplog.records] == (["WARNING"] if warning else [])
-    assert (warning or "") in caplog.text
+    if warning:
+        # names the offending file
+        assert (
+            f"{warning} of {path}" in caplog.text or f"{path} {warning}" in caplog.text
+        )
 
 
 class TestLS(unittest.TestCase):
