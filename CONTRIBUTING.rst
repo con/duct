@@ -90,3 +90,13 @@ AI coding tools are welcome here; we just ask that you say when you used one.
 - Say in the pull request description which tool you used and for what (e.g. "drafted with Codex, tests written by hand").
 
 You remain responsible for every line: review and run what the tool produced before opening the pull request.
+
+
+Pull request review
+-------------------
+
+A pull request is ready for review only once its human author marks it so.
+AI agents open pull requests as drafts; the person responsible for the change marks it ready after reviewing and running it themselves.
+
+When a reviewer requests changes, they also convert the pull request back to a draft.
+The author then makes the changes, marks it ready for review, and re-requests review.
