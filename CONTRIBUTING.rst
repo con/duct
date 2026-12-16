@@ -95,8 +95,8 @@ You remain responsible for every line: review and run what the tool produced bef
 Pull request review
 -------------------
 
-A pull request is ready for review only once its human author marks it so.
-AI agents open pull requests as drafts; the person responsible for the change marks it ready after reviewing and running it themselves.
+A pull request is ready for review only once the human responsible for the change marks it so.
+AI agents open pull requests as drafts; the responsible human marks a PR ready after reviewing and running it themselves.
 
 When a reviewer requests changes, they also convert the pull request back to a draft.
-The author then makes the changes, marks it ready for review, and re-requests review.
+The responsible human then makes sure the changes are made, marks the PR ready for review, and re-requests review.
