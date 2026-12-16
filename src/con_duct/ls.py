@@ -5,6 +5,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import stat
 from types import CodeType, ModuleType
 from typing import Any, Dict, List, Optional
 from con_duct._constants import SUFFIXES, __schema_version__
@@ -122,21 +123,21 @@ def compute_logs_size(prefix: str) -> Optional[int]:
     for suffix in SUFFIXES.values():
         path = Path(prefix + suffix)
         try:
-            if path.is_symlink() and not path.exists():
+            # follows symlinks: annexed content counts with its target's size
+            st = path.stat()
+        except FileNotFoundError:
+            if path.is_symlink():
                 # e.g. a git-annex file whose content is not present locally
                 lgr.debug("Content of %s is not present, size unknown", path)
                 return None
-            elif path.is_file():
-                # follows symlinks: annexed content counts with its target's size
-                total += path.stat().st_size
-            elif not path.exists():
-                pass  # not written by this run (e.g. --capture-outputs none)
-            else:
-                lgr.warning("%s is not a regular file, size unknown", path)
-                return None
+            continue  # not written by this run (e.g. --capture-outputs none)
         except OSError as e:
             lgr.warning("Could not get size of %s: %s", path, e)
             return None
+        if not stat.S_ISREG(st.st_mode):
+            lgr.warning("%s is not a regular file, size unknown", path)
+            return None
+        total += st.st_size
     return total
 
 
