@@ -3,6 +3,12 @@
 This file provides guidance to AI coding agents when working with code in this repository.
 Follow @CONTRIBUTING.rst too, including its "AI-assisted contributions" section on attributing your work.
 
+## Pull requests
+- Open pull requests only as drafts (`gh pr create --draft`).
+- Never mark a pull request ready for review; the human responsible for it does that.
+- Write the description from @.github/pull_request_template.md, keeping its sections; `gh pr create --body` does not apply the template for you.
+  Leave the "I have read, understood, and run all of this change" box unticked: the human ticks it.
+
 ## Build & Test Commands
 - A virtual environment should be used (see .local.CLAUDE.md or ~/.claude/CLAUDE.md if they exist for venv locations)
 - Install: `python -m pip install -e .[all]`
