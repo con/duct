@@ -1,3 +1,44 @@
+# v0.24.0 (Wed Dec 16 2026)
+
+#### 🚀 Enhancement
+
+- Add `logs_size` to `con-duct ls` output [#406](https://github.com/con/duct/pull/406) ([@Copilot](https://github.com/Copilot) [@asmacdo](https://github.com/asmacdo))
+
+#### 🐛 Bug Fix
+
+- ls: stat each log file once in compute_logs_size, condense its tests [#472](https://github.com/con/duct/pull/472) ([@yarikoptic](https://github.com/yarikoptic) [@yarikoptic-gitmate](https://github.com/yarikoptic-gitmate))
+- Ask agents to open PRs as drafts and use the PR template; describe draft-based review [#474](https://github.com/con/duct/pull/474) ([@asmacdo](https://github.com/asmacdo))
+- Add the duct logo to the README [#471](https://github.com/con/duct/pull/471) ([@asmacdo](https://github.com/asmacdo))
+- Do not crash when log files become unwritable [#464](https://github.com/con/duct/pull/464) ([@konstde00](https://github.com/konstde00) [@asmacdo](https://github.com/asmacdo))
+- Add a pull request template [#470](https://github.com/con/duct/pull/470) ([@asmacdo](https://github.com/asmacdo))
+- Add AI attribution and generic AGENTS.md [#468](https://github.com/con/duct/pull/468) ([@asmacdo](https://github.com/asmacdo))
+- Do not create info.json or usage.jsonl for disabled --record-types [#465](https://github.com/con/duct/pull/465) ([@konstde00](https://github.com/konstde00))
+- Add myself to codeowners to automatically request review [#466](https://github.com/con/duct/pull/466) ([@asmacdo](https://github.com/asmacdo))
+- Add code duplication analysis to the dev workflow [#450](https://github.com/con/duct/pull/450) ([@yarikoptic](https://github.com/yarikoptic) [@claude](https://github.com/claude) [@asmacdo](https://github.com/asmacdo))
+- Test against Python 3.15 [#463](https://github.com/con/duct/pull/463) ([@asmacdo](https://github.com/asmacdo))
+- Add readiness check to tests to avoid race condition flake [#457](https://github.com/con/duct/pull/457) ([@asmacdo](https://github.com/asmacdo) [@leej3](https://github.com/leej3))
+- Fix Ctrl-C being lost or crashing duct [#456](https://github.com/con/duct/pull/456) ([@asmacdo](https://github.com/asmacdo) [@leej3](https://github.com/leej3))
+- [pre-commit.ci] pre-commit autoupdate [#458](https://github.com/con/duct/pull/458) ([@pre-commit-ci[bot]](https://github.com/pre-commit-ci[bot]))
+- CONTRIBUTING: use the semver- label names from .autorc [#455](https://github.com/con/duct/pull/455) ([@asmacdo](https://github.com/asmacdo))
+- docs: FAQ on command output appearing only at exit [#453](https://github.com/con/duct/pull/453) ([@asmacdo](https://github.com/asmacdo))
+
+#### 🏠 Internal
+
+- ci: check con-duct ls, pp and plot against duct-gallery logs across OSes [#444](https://github.com/con/duct/pull/444) ([@Copilot](https://github.com/Copilot) [@claude](https://github.com/claude))
+
+#### Authors: 8
+
+- [@Copilot](https://github.com/Copilot)
+- [@pre-commit-ci[bot]](https://github.com/pre-commit-ci[bot])
+- Austin Macdonald ([@asmacdo](https://github.com/asmacdo))
+- Claude ([@claude](https://github.com/claude))
+- John lee ([@leej3](https://github.com/leej3))
+- Kostiantyn Dementiev ([@konstde00](https://github.com/konstde00))
+- Yaroslav Halchenko ([@yarikoptic](https://github.com/yarikoptic))
+- Yaroslav Halchenko (AI-driven) ([@yarikoptic-gitmate](https://github.com/yarikoptic-gitmate))
+
+---
+
 # v0.23.0 (Wed Sep 30 2026)
 
 #### 🚀 Enhancement
