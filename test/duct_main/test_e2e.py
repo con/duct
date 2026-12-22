@@ -3,7 +3,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import shutil
 import signal
 import subprocess
 import time
@@ -32,20 +31,7 @@ def test_sanity(temp_output_dir: str, duct_cmd: str) -> None:
     subprocess.check_output(command, shell=True)
 
 
-@pytest.mark.parametrize(
-    "mode",
-    [
-        "plain",
-        "subshell",
-        "nohup",
-        pytest.param(
-            "setsid",
-            marks=pytest.mark.skipif(
-                shutil.which("setsid") is None, reason="needs the setsid command"
-            ),
-        ),
-    ],
-)
+@pytest.mark.parametrize("mode", ["plain", "subshell", "nohup", "setsid"])
 @pytest.mark.parametrize("num_children", [1, 2, 10])
 def test_spawn_children(
     temp_output_dir: str,

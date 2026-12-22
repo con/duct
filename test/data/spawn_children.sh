@@ -40,8 +40,10 @@ case "$mode" in
         # left it, so duct may have sampled it. It therefore does not record
         # itself: it forks the child (the `; true` keeps sh from exec'ing it
         # in place), and that child was never in duct's session.
+        # Python makes the setsid call because macOS has no setsid command.
+        py_setsid='import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])'
         for _ in $(seq 1 "$nchildren"); do
-            setsid sh -c '"$@"; true' _ "${child[@]}" &
+            python3 -c "$py_setsid" sh -c '"$@"; true' _ "${child[@]}" &
         done
         wait_until all_started
         # Two more reports, so duct has sampled while the children were alive
